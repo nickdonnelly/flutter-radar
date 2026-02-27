@@ -58,6 +58,7 @@ import io.radar.sdk.model.RadarRouteMatrix;
 import io.radar.sdk.RadarTrackingOptions.RadarTrackingOptionsForegroundService;
 import io.radar.sdk.model.RadarVerifiedLocationToken;
 import io.radar.sdk.model.RadarInAppMessage;
+import io.radar.sdk.RadarInitializeOptions;
 
 import io.flutter.embedding.engine.dart.DartExecutor;
 import io.flutter.embedding.engine.dart.DartExecutor.DartCallback;
@@ -305,11 +306,25 @@ public class RadarFlutterPlugin implements FlutterPlugin, ActivityAware, Request
 
     private static void initialize(MethodCall call, Result result) {
         String publishableKey = call.argument("publishableKey");
+        Boolean fraud = call.argument("fraud");
+        Boolean silentPush = call.argument("silentPush");
+        Boolean conserveBattery = call.argument("conserveBattery");
+
         SharedPreferences.Editor editor = mContext.getSharedPreferences("RadarSDK", Context.MODE_PRIVATE).edit();
         editor.putString("x_platform_sdk_type", "Flutter");
         editor.putString("x_platform_sdk_version", "3.23.4");
         editor.apply();
-        Radar.initialize(mContext, publishableKey, null, Radar.RadarLocationServicesProvider.GOOGLE, false, null, null, mActivity);
+        RadarInitializeOptions options = new RadarInitializeOptions(
+            null,
+            Radar.RadarLocationServicesProvider.GOOGLE,
+            fraud != null ? fraud : false,
+            null,
+            null,
+            silentPush != null ? silentPush : false,
+            conserveBattery
+        );
+        Context initContext = mActivity != null ? mActivity : mContext;
+        Radar.initialize(initContext, publishableKey, options);
         Radar.setReceiver(new RadarFlutterReceiver(channel));
         Radar.setVerifiedReceiver(new RadarFlutterVerifiedReceiver(channel));
         result.success(true);

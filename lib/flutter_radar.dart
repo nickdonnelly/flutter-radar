@@ -39,10 +39,18 @@ class Radar {
   static EventsCallback? foregroundEventsCallback;
   static TokenCallback? foregroundTokenCallback;
 
-  static Future initialize(String publishableKey) async {
+  static Future initialize(String publishableKey,
+      {
+        bool fraud = false, 
+        bool silentPush = false,
+        bool conserveBattery = false
+      }) async {
     try {
       await _channel.invokeMethod('initialize', {
         'publishableKey': publishableKey,
+        'fraud': fraud,
+        'silentPush': silentPush,
+        'conserveBattery': conserveBattery
       });
       _channel.setMethodCallHandler(_handleMethodCall);
     } on PlatformException catch (e) {

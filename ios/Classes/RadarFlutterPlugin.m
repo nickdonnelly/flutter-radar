@@ -159,7 +159,11 @@
     NSString *publishableKey = argsDict[@"publishableKey"];
     [[NSUserDefaults standardUserDefaults] setObject:@"Flutter" forKey:@"radar-xPlatformSDKType"];
     [[NSUserDefaults standardUserDefaults] setObject:@"3.23.4" forKey:@"radar-xPlatformSDKVersion"];
-    [Radar initializeWithPublishableKey:publishableKey];
+    RadarInitializeOptions *options = [[RadarInitializeOptions alloc] init];
+    if (argsDict[@"silentPush"] != nil) {
+        options.silentPush = [argsDict[@"silentPush"] boolValue];
+    }
+    [Radar initializeWithPublishableKey:publishableKey options:options];
     result(nil);
 }
 
